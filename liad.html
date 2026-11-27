@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liad's Reader: The Most Expensive Dog in the World</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&family=Noto+Sans+Hebrew:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf8ef; --card:#fff; --ink:#2b2d42; --soft:#8d8fa3;
+    --accent:#ff8c42; --accent2:#4ea8de; --good:#3bb273; --hl:#ffe066; --he:#7b61ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Andika',system-ui,sans-serif;min-height:100vh}
+  h1,.btn,.prompt,.stars{font-family:'Fredoka',sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:20px}
+  h1{font-weight:600;font-size:2rem;margin:.2em 0 .1em;text-align:center}
+  .sub{text-align:center;color:var(--soft);margin:0 0 20px;font-size:1.1rem}
+  .card{background:var(--card);border-radius:22px;box-shadow:0 6px 24px rgba(43,45,66,.08);padding:22px}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:16px}
+  .opt{display:flex;flex-direction:column;gap:6px;font-size:.95rem;color:var(--soft)}
+  .seg{display:flex;background:#f3ecdf;border-radius:12px;padding:4px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:1rem;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);font-weight:700}
+  .btn{border:0;font-size:1.25rem;font-weight:600;padding:14px 28px;border-radius:16px;cursor:pointer;color:#fff;background:var(--accent);box-shadow:0 4px 0 #d96a22;transition:transform .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d96a22}
+  .btn.blue{background:var(--accent2);box-shadow:0 4px 0 #2f84b8}
+  .btn.green{background:var(--good);box-shadow:0 4px 0 #2a8b58}
+  .btn.ghost{background:#f3ecdf;color:var(--ink);box-shadow:0 4px 0 #ddd2bd}
+  .btn.small{font-size:1rem;padding:10px 16px}
+  .start{margin-left:auto}
+  select{font:inherit;font-size:1rem;padding:9px 10px;border-radius:12px;border:2px solid #eee3d0;background:#fff;color:var(--ink);max-width:240px}
+  .hidden{display:none!important}
+  button,.btn,.tag{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  .preview{font-size:1.15rem;line-height:1.7;max-height:260px;overflow:auto;padding:4px 6px}
+  .preview h2{font-family:'Fredoka',sans-serif;font-size:1.3rem;margin:0 0 8px}
+  .preview p{margin:0 0 10px}
+
+  /* Hebrew switch */
+  .heSwitch{display:inline-flex;align-items:center;gap:8px;border:2px solid #e6dcfb;background:#fff;border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;font:inherit;font-family:'Noto Sans Hebrew',sans-serif;font-size:1rem;color:var(--ink)}
+  .heSwitch .knob{width:38px;height:22px;border-radius:999px;background:#ddd;position:relative;transition:background .2s}
+  .heSwitch .knob::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+  .heSwitch.on .knob{background:var(--he)}
+  .heSwitch.on .knob::after{left:19px}
+
+  /* Hebrew tags */
+  .tw{position:relative;display:inline-block}
+  .tag{display:none;font-family:'Noto Sans Hebrew',sans-serif;font-weight:700;font-size:14px;line-height:1;vertical-align:super;margin-left:3px;min-width:30px;min-height:28px;padding:6px 7px;border-radius:9px;border:0;background:#efeaff;color:var(--he);cursor:pointer}
+  body.he-on .tag{display:inline-block}
+  .word .tag{font-size:18px;min-width:38px;min-height:34px;vertical-align:middle}
+  .bubble{position:absolute;background:var(--he);color:#fff;font-family:'Noto Sans Hebrew',sans-serif;font-weight:700;font-size:clamp(1.1rem,3vw,1.6rem);line-height:1.3;white-space:nowrap;max-width:calc(100vw - 16px);padding:8px 14px;border-radius:12px;z-index:5;animation:pop .2s ease-out;direction:rtl;text-align:center;pointer-events:none}
+  .bubble.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--he)}
+  .bubble small{display:block;direction:ltr;font-family:'Andika',sans-serif;font-weight:400;font-size:.6em;opacity:.85}
+  .bubble::after{content:'';position:absolute;top:100%;left:var(--arrow,50%);margin-left:-7px;border:7px solid transparent;border-top-color:var(--he)}
+
+  /* game */
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .bar{flex:1;min-width:120px;height:14px;background:#f0e6d4;border-radius:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--good));transition:width .3s}
+  .stars{font-size:1.3rem;white-space:nowrap}
+  .stage{min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:50px 10px 30px}
+  .word{font-weight:700;font-size:clamp(3rem,12vw,7rem);line-height:1.1;animation:pop .25s ease-out;word-break:break-word}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .bubble{animation:none}
+  .building{margin-top:28px;font-size:clamp(1.2rem,3.4vw,1.8rem);line-height:1.7;min-height:2em;max-width:760px}
+  .building span{padding:2px 4px;border-radius:6px}
+  .building .cur{background:var(--hl)}
+  .building .todo{color:#e3dccd}
+  .full{font-size:clamp(1.5rem,4.5vw,2.5rem);line-height:1.9;font-weight:700;max-width:820px;animation:pop .3s ease-out}
+  .full .w{padding:2px 5px;border-radius:8px;transition:background .2s}
+  .full .w.lit{background:var(--hl)}
+  .prompt{color:var(--accent);font-size:1.3rem;margin-bottom:18px}
+  .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .hint{text-align:center;color:var(--soft);font-size:.9rem;margin-top:14px}
+  .big{font-size:4rem}
+  .endtext{text-align:left;font-size:1.25rem;line-height:2;max-width:780px;margin:16px auto}
+  .endtext h2{font-family:'Fredoka',sans-serif;font-size:1.4rem;margin:0 0 6px}
+  .endtext p{margin:0 0 12px}
+  .confetti{position:fixed;top:-20px;font-size:1.6rem;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  @media (max-width:600px){
+    .wrap{padding:10px}
+    h1{font-size:1.6rem}
+    .sub{font-size:1rem;margin-bottom:12px}
+    .card{padding:14px;border-radius:18px}
+    .preview{font-size:1.05rem;max-height:34vh}
+    .row{gap:10px}
+    .opt{flex:1 1 45%}
+    .seg button{padding:8px 10px}
+    select{max-width:none;flex:1;min-width:0}
+    .start{margin-left:0;width:100%;padding:16px}
+    .top{gap:8px;flex-wrap:nowrap}
+    .bar{min-width:30px}
+    .top .btn.small{padding:10px 12px}
+    .top .heSwitch{padding:4px 10px 4px 4px;font-size:.95rem}
+    .stars{font-size:1.1rem}
+    .full .tag,.preview .tag,.endtext .tag{font-size:12px;min-width:26px;min-height:24px;padding:5px 6px}
+    .stage{min-height:52vh;padding:46px 4px 16px}
+    .building{margin-top:20px}
+    .controls{gap:8px;flex-wrap:nowrap}
+    .controls .btn{padding:14px 12px;font-size:1.1rem;flex:1 1 auto;white-space:nowrap}
+    .controls .btn.ghost{flex:0 0 auto;padding:14px 16px}
+    .hint{font-size:.85rem}
+    .endtext{font-size:1.1rem;line-height:1.9;padding:14px}
+    .big{font-size:3rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <section id="setup">
+    <h1>📖 Hi Liad!</h1>
+    <p class="sub">Today's reading: <b>The Most Expensive Dog in the World</b> 🐕</p>
+    <div class="card">
+      <div class="preview" id="preview"></div>
+      <div class="row">
+        <div class="opt">Next word
+          <div class="seg" id="modeSeg">
+            <button data-v="tap" class="on">I tap</button>
+            <button data-v="auto">Automatic</button>
+          </div>
+        </div>
+        <div class="opt" id="speedBox" style="opacity:.4">Speed
+          <div class="seg" id="speedSeg">
+            <button data-v="1900">🐢 Slow</button>
+            <button data-v="1300" class="on">Medium</button>
+            <button data-v="850">🐇 Fast</button>
+          </div>
+        </div>
+        <div class="opt">Voice
+          <div style="display:flex;gap:6px">
+            <select id="voiceSel"></select>
+            <button class="btn blue small" id="testVoice" title="Test the voice">🔊</button>
+          </div>
+        </div>
+        <div class="opt">Help
+          <button class="heSwitch" data-he><span class="knob"></span>עברית</button>
+        </div>
+        <button class="btn start" id="startBtn">Start ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="top">
+      <button class="btn ghost small" id="homeBtn" title="Back to start">🏠</button>
+      <div class="bar"><i id="barFill"></i></div>
+      <button class="heSwitch" data-he><span class="knob"></span>עברית</button>
+      <div class="stars">⭐ <span id="starCount">0</span></div>
+    </div>
+    <div class="card">
+      <div class="stage" id="stage"></div>
+      <div class="controls" id="controls"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ===== The text =====
+const TITLE = "The Most Expensive Dog in the World";
+const PARAGRAPHS = [
+  "It is not cheap to have a dog. Their food costs money, and so does their equipment. A dog needs a place to sleep, some toys, at least two bowls for food and water. It also needs a leash and some dogs need winter clothing. Visits to the vet cost money, and also visits to the grooming salon. It costs about three thousand shekels to keep a dog for a year.",
+  "Some people also spend money when they buy their dog. Usually, if you take a dog from a rescue shelter, it doesn’t cost a lot. But some people prefer to buy a dog. That can be expensive. One of the most expensive dogs in the world is the Tibetan Mastiff. One Tibetan Mastiff can cost between fifteen and seventeen thousand dollars.",
+  "What is a Tibetan Mastiff? You can understand from its name that it comes from Tibet, a country in the Far East. The word “Mastiff” is used in European languages to describe big dogs. It is a big breed; it has long fur (because it comes from a cold place) and it helps people because it’s used as a herding dog. It is also very good with people and children, and can be a part of a family."
+];
+
+// ===== Liad's tricky words (Hebrew help) =====
+// Two-word phrases are checked first, so both words show the same meaning.
+const PHRASES = {
+  "at least": "לפחות",
+  "winter clothing": "בגדי חורף",
+  "grooming salon": "מספרה לכלבים",
+  "rescue shelter": "כלבייה (מקלט לבעלי חיים)",
+  "doesn't cost": "לא עולה",
+  "comes from": "מגיע מ...",
+  "far east": "המזרח הרחוק",
+  "cold place": "מקום קר"
+};
+const WORDS = {
+  "expensive": "יקר",
+  "world": "עולם",
+  "cheap": "זול",
+  "their": "שלהם",
+  "costs": "עולה (כסף)",
+  "cost": "עולה / עולים (כסף)",
+  "equipment": "ציוד",
+  "needs": "צריך",
+  "leash": "רצועה",
+  "visits": "ביקורים",
+  "vet": "וטרינר",
+  "keep": "לגדל, להחזיק",
+  "some": "כמה, חלק מ...",
+  "spend": "להוציא (כסף)",
+  "buy": "לקנות",
+  "usually": "בדרך כלל",
+  "take": "לקחת",
+  "prefer": "מעדיפים",
+  "between": "בין",
+  "understand": "להבין",
+  "tibet": "טיבט",
+  "country": "מדינה, ארץ",
+  "used": "משתמשים בו",
+  "european": "אירופאיות",
+  "languages": "שפות",
+  "describe": "לתאר",
+  "breed": "גזע",
+  "long": "ארוך",
+  "fur": "פרווה",
+  "because": "כי, בגלל ש...",
+  "herding": "רועה (שומר על עדר)",
+  "children": "ילדים"
+};
+
+// ===== Build sentences with Hebrew help attached =====
+const norm = w => w.toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
+function splitSentences(t){
+  const out=[]; let cur=[];
+  t.split(/\s+/).filter(Boolean).forEach(w=>{ cur.push(w); if(/[.!?]["'”’)]*$/.test(w)){ out.push(cur); cur=[]; } });
+  if(cur.length) out.push(cur);
+  return out;
+}
+function annotate(words){
+  const toks = words.map(w=>({w, he:null, phrase:null}));
+  for(let i=0;i<toks.length;i++){
+    if(toks[i].he) continue;
+    const two = i<toks.length-1 ? norm(toks[i].w)+' '+norm(toks[i+1].w) : null;
+    // a phrase only joins words that sit in the same clause (no comma/bracket break between them)
+    if(two && PHRASES[two] && !/[,;:)]$/.test(toks[i].w)){
+      const ph = toks[i].w.replace(/^[^A-Za-z]+/,'')+' '+toks[i+1].w.replace(/[^A-Za-z’']+$/,'');
+      toks[i].he = toks[i+1].he = PHRASES[two]; toks[i].phrase = toks[i+1].phrase = ph; toks[i].first = true; i++; continue;
+    }
+    const k = norm(toks[i].w);
+    if(WORDS[k]) toks[i].he = WORDS[k];
+  }
+  return toks;
+}
+const S = [ {para:-1, toks:annotate(TITLE.split(' '))} ];
+PARAGRAPHS.forEach((p,pi)=>splitSentences(p).forEach(s=>S.push({para:pi, toks:annotate(s)})));
+const totalWords = S.reduce((a,s)=>a+s.toks.length,0);
+
+// ===== helpers =====
+const $ = id => document.getElementById(id);
+let store=null; try{ store=window.localStorage; }catch(e){}
+
+// word element with optional Hebrew tag
+function wordEl(tok, cls, single){
+  const wrap = document.createElement('span'); wrap.className = 'tw ' + (cls||'');
+  const t = document.createElement('span'); t.className='w'; t.textContent = tok.w; wrap.appendChild(t);
+  if(tok.he && (single || !tok.first)){
+    const b = document.createElement('button'); b.className='tag'; b.textContent='עב'; b.title='Hebrew';
+    b.addEventListener('click', e=>{ e.stopPropagation(); showHe(wrap, tok); });
+    wrap.appendChild(b);
+  }
+  return wrap;
+}
+function showHe(anchor, tok){
+  document.querySelectorAll('.bubble').forEach(x=>x.remove());
+  const d = document.createElement('div'); d.className='bubble';
+  d.textContent = tok.he;
+  if(tok.phrase){ const s=document.createElement('small'); s.textContent = tok.phrase; d.appendChild(s); }
+  d.style.visibility='hidden'; document.body.appendChild(d);
+  const r = anchor.getBoundingClientRect(), bw = d.offsetWidth, bh = d.offsetHeight, vw = document.documentElement.clientWidth;
+  const cx = r.left + r.width/2;
+  const left = Math.max(8, Math.min(vw - bw - 8, cx - bw/2));
+  let top = r.top - bh - 10; if (top < 4) top = r.bottom + 10;
+  d.style.left = (left + window.scrollX) + 'px'; d.style.top = (top + window.scrollY) + 'px';
+  d.style.setProperty('--arrow', Math.max(14, Math.min(bw-14, cx - left)) + 'px');
+  if (top >= r.bottom) d.classList.add('below');
+  d.style.visibility='';
+  setTimeout(()=>d.remove(), 2500);
+}
+
+// Hebrew switch (on by default, never read aloud)
+let heOn = true;
+document.body.classList.add('he-on');
+document.querySelectorAll('[data-he]').forEach(x=>x.classList.add('on'));
+document.querySelectorAll('[data-he]').forEach(b=>b.addEventListener('click', ()=>{
+  heOn = !heOn;
+  document.body.classList.toggle('he-on', heOn);
+  document.querySelectorAll('[data-he]').forEach(x=>x.classList.toggle('on', heOn));
+  if(!heOn) document.querySelectorAll('.bubble').forEach(x=>x.remove());
+}));
+
+// preview on start screen
+(function(){
+  const pv = $('preview');
+  const h = document.createElement('h2'); S[0].toks.forEach(t=>{ h.appendChild(wordEl(t)); h.appendChild(document.createTextNode(' ')); }); pv.appendChild(h);
+  let p=null, cur=-2;
+  S.slice(1).forEach(s=>{ if(s.para!==cur){ p=document.createElement('p'); pv.appendChild(p); cur=s.para; }
+    s.toks.forEach(t=>{ p.appendChild(wordEl(t)); p.appendChild(document.createTextNode(' ')); }); });
+})();
+
+// options
+let mode='tap', speed=1300;
+function seg(id, cb){
+  $(id).addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+    [...$(id).children].forEach(x=>x.classList.toggle('on', x===b)); cb(b.dataset.v); });
+}
+seg('modeSeg', v=>{ mode=v; $('speedBox').style.opacity = v==='auto'?1:.4; });
+seg('speedSeg', v=>{ speed=+v; });
+
+// ===== voice (English only) =====
+let chosenVoice = null; try{ chosenVoice = store && store.getItem('liad-voice'); }catch(e){}
+function speak(text, rate){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[“”"]/g,''));
+    u.lang='en-US'; u.rate = rate||.85;
+    const all = speechSynthesis.getVoices();
+    const v = all.find(x=>x.voiceURI===chosenVoice) || all.find(x=>/^en(-|_)US/i.test(x.lang)) || all.find(x=>/^en/i.test(x.lang));
+    if(v){ u.voice=v; u.lang=v.lang; }
+    speechSynthesis.speak(u); return u;
+  }catch(e){ return null; }
+}
+function fillVoices(){
+  let all=[]; try{ all=speechSynthesis.getVoices(); }catch(e){}
+  const en = all.filter(v=>/^en/i.test(v.lang)); const sel=$('voiceSel');
+  if(!en.length){ sel.innerHTML='<option>Default voice</option>'; return; }
+  const region = l => /US/i.test(l)?'🇺🇸':/GB/i.test(l)?'🇬🇧':/AU/i.test(l)?'🇦🇺':/IE/i.test(l)?'🇮🇪':/IN/i.test(l)?'🇮🇳':/CA/i.test(l)?'🇨🇦':/ZA/i.test(l)?'🇿🇦':'🌐';
+  en.sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name));
+  sel.innerHTML = en.map(v=>`<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${region(v.lang)} ${v.name.replace(/^(Microsoft|Google|Apple)\s*/,'').replace(/\s*Online.*$/,'')}</option>`).join('');
+  if(!chosenVoice || !en.some(v=>v.voiceURI===chosenVoice)) chosenVoice = (en.find(v=>/^en(-|_)US/i.test(v.lang))||en[0]).voiceURI;
+  sel.value = chosenVoice;
+}
+$('voiceSel').onchange = e=>{ chosenVoice=e.target.value; try{ store&&store.setItem('liad-voice',chosenVoice); }catch(err){} speak("Hi Liad! Let's read together."); };
+$('testVoice').onclick = ()=>speak("Hi Liad! Let's read together.");
+try{ fillVoices(); speechSynthesis.onvoiceschanged = fillVoices; }catch(e){}
+
+// ===== game =====
+let si=0, wi=0, phase='word', stars=0, timer=null, paused=false;
+$('startBtn').onclick = ()=>{ si=0; wi=0; stars=0; phase='word'; paused=false; $('starCount').textContent=0;
+  $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); render(); };
+$('homeBtn').onclick = ()=>{ stopAuto(); try{speechSynthesis.cancel();}catch(e){} $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); };
+
+function progress(){
+  let done=0; for(let i=0;i<si;i++) done+=S[i].toks.length;
+  done += phase==='word' ? wi : S[si] ? S[si].toks.length : 0;
+  if(phase==='end') done=totalWords;
+  $('barFill').style.width = (100*done/totalWords)+'%';
+}
+function btn(label, cls, fn){ const b=document.createElement('button'); b.className='btn '+cls; b.innerHTML=label; b.onclick=fn; return b; }
+const plain = toks => toks.map(t=>t.w).join(' ');
+
+function render(){
+  stopAuto(); document.querySelectorAll('.bubble').forEach(x=>x.remove());
+  const stage=$('stage'), ctr=$('controls'); stage.innerHTML=''; ctr.innerHTML='';
+  progress();
+  if(phase==='word'){
+    const s=S[si], tok=s.toks[wi];
+    if(s.para===-1 && wi===0){ const t=document.createElement('div'); t.className='prompt'; t.textContent='📌 The title'; stage.appendChild(t); }
+    const big=document.createElement('div'); big.className='word'; big.appendChild(wordEl(tok, '', true)); stage.appendChild(big);
+    const b=document.createElement('div'); b.className='building';
+    s.toks.forEach((x,i)=>{ const sp=document.createElement('span'); sp.textContent=x.w; sp.className=i<wi?'done':i===wi?'cur':'todo'; b.appendChild(sp); b.appendChild(document.createTextNode(' ')); });
+    stage.appendChild(b);
+    ctr.append(
+      btn('◀','ghost', back),
+      btn('🔊 Hear it','blue', ()=>speak(tok.w,.7)),
+      btn(mode==='auto' ? (paused?'▶ Go':'⏸ Pause') : 'Next ▶','', mode==='auto' ? toggleAuto : next)
+    );
+    $('hint').textContent = mode==='auto' ? 'Read each word out loud as it appears.' : 'Read the word out loud, then press Next.';
+    if(mode==='auto' && !paused) timer=setTimeout(next, speed);
+  }
+  else if(phase==='sentence'){
+    const s=S[si];
+    const p=document.createElement('div'); p.className='prompt'; p.textContent = s.para===-1 ? 'Now read the whole title! 🎉' : 'Now read the whole sentence! 🎉'; stage.appendChild(p);
+    const f=document.createElement('div'); f.className='full';
+    s.toks.forEach(t=>{ f.appendChild(wordEl(t)); f.appendChild(document.createTextNode(' ')); });
+    stage.appendChild(f);
+    ctr.append(
+      btn('↺ Again','ghost', ()=>{ wi=0; phase='word'; paused=false; render(); }),
+      btn('🔊 Hear it','blue', ()=>speakSentence(f, s.toks)),
+      btn('I read it! ⭐','green', gotStar)
+    );
+    $('hint').textContent = 'Stuck? Press "Hear it", then try again.';
+  }
+  else {
+    stage.innerHTML = `<div class="big">🏆</div><div class="prompt" style="font-size:1.8rem">Well done, Liad! You read it all!</div><div style="font-size:1.4rem">You earned <b>${stars}</b> ⭐</div>`;
+    const t=document.createElement('div'); t.className='endtext card';
+    t.innerHTML='<div style="color:var(--soft);font-size:1rem;margin-bottom:8px">Last challenge: read the whole text in one go 💪</div>';
+    const h=document.createElement('h2'); S[0].toks.forEach(x=>{ h.appendChild(wordEl(x)); h.appendChild(document.createTextNode(' ')); }); t.appendChild(h);
+    let p=null, cur=-2;
+    S.slice(1).forEach(s=>{ if(s.para!==cur){ p=document.createElement('p'); t.appendChild(p); cur=s.para; }
+      s.toks.forEach(x=>{ p.appendChild(wordEl(x)); p.appendChild(document.createTextNode(' ')); }); });
+    stage.appendChild(t);
+    ctr.append(btn('↺ Play again','', ()=>{ si=0; wi=0; stars=0; $('starCount').textContent=0; phase='word'; render(); }));
+    $('hint').textContent='';
+    confetti();
+  }
+}
+function speakSentence(f, toks){
+  const u=speak(plain(toks), .8); if(!u) return;
+  const spans=[...f.querySelectorAll('.w')]; const starts=[]; let pos=0;
+  toks.forEach(t=>{ starts.push(pos); pos+=t.w.replace(/[“”"]/g,'').length+1; });
+  u.onboundary = e=>{ if(e.name && e.name!=='word') return;
+    const k=starts.findIndex((s,i)=>e.charIndex>=s && (i===starts.length-1 || e.charIndex<starts[i+1]));
+    spans.forEach((s,i)=>s.classList.toggle('lit', i===k)); };
+  u.onend = ()=>spans.forEach(s=>s.classList.remove('lit'));
+}
+function next(){ if(phase!=='word') return; if(wi<S[si].toks.length-1){ wi++; render(); } else { phase='sentence'; render(); } }
+function back(){ paused=true; if(phase==='word' && wi>0){ wi--; render(); } else if(phase==='word' && si>0){ si--; wi=S[si].toks.length-1; render(); } }
+function gotStar(){ stars++; $('starCount').textContent=stars; if(si<S.length-1){ si++; wi=0; phase='word'; paused=false; render(); } else { phase='end'; render(); } }
+function toggleAuto(){ paused=!paused; render(); }
+function stopAuto(){ if(timer){ clearTimeout(timer); timer=null; } }
+function confetti(){
+  const e=['⭐','🎉','🐕','🌟','🦴'];
+  for(let i=0;i<30;i++){ const d=document.createElement('div'); d.className='confetti'; d.textContent=e[i%e.length];
+    d.style.left=Math.random()*100+'vw'; d.style.animationDuration=(2+Math.random()*2)+'s'; d.style.animationDelay=Math.random()*.8+'s';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),5000); }
+}
+document.addEventListener('keydown', e=>{
+  if($('game').classList.contains('hidden')) return;
+  if(e.code==='Space' || e.key==='ArrowRight'){ e.preventDefault();
+    if(phase==='word'){ if(mode==='auto') toggleAuto(); else next(); } else if(phase==='sentence') gotStar(); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); back(); }
+});
+</script>
+</body>
+</html>
