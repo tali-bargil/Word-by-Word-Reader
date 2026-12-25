@@ -33,6 +33,10 @@
   .hidden{display:none!important}
   button,.btn,.tag{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   .preview{font-size:1.15rem;line-height:1.7;max-height:260px;overflow:auto;padding:4px 6px}
+  .stories{display:flex;gap:10px;margin:0 0 14px}
+  .story{flex:1;display:flex;align-items:center;gap:10px;border:3px solid #eee3d0;background:#fff;border-radius:18px;padding:12px 14px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.05rem;color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .story .em{font-size:1.8rem;line-height:1}
+  .story.on{border-color:var(--accent);background:#fff4ea;box-shadow:0 4px 0 #ffd3b0}
   .preview h2{font-family:'Fredoka',sans-serif;font-size:1.3rem;margin:0 0 8px}
   .preview p{margin:0 0 10px}
 
@@ -112,7 +116,8 @@
   <!-- START -->
   <section id="setup">
     <h1>📖 Hi Liad!</h1>
-    <p class="sub">Today's reading: <b>The Most Expensive Dog in the World</b> 🐕</p>
+    <p class="sub">Choose today's reading:</p>
+    <div class="stories" id="stories"></div>
     <div class="card">
       <div class="preview" id="preview"></div>
       <div class="row">
@@ -162,16 +167,57 @@
 
 <script>
 // ===== The text =====
-const TITLE = "The Most Expensive Dog in the World";
-const PARAGRAPHS = [
+// ===== The stories (newest first) =====
+// Each story has its own Hebrew help words. Two-word phrases are checked first,
+// so both words show the same meaning.
+const STORIES = [
+ {
+  title: "A Real Cowboy", emoji: "🤠", confetti: ['⭐','🎉','🤠','🐄','🐴'],
+  paragraphs: [
+    "I like to watch movies about cowboys. But cowboys are not only in movies. My uncle Jack is a cowboy. He is a real cowboy. That is his job. He lives and works on a ranch. The ranch is in America.",
+    "Every morning Jack wears his cowboy clothes. He has a hat, boots, and jeans. That is what all cowboys wear. He goes to work with Charlie. Charlie is his dog. Charlie helps Jack with his work. Jack also takes Lady to work. Lady is his horse. She is black. Jack rides Lady at work.",
+    "Jack the cowboy works with cows. He takes them to the field. In the field the cows eat. They like to eat fresh grass. After they eat, Jack takes them back to the ranch. Charlie and Lady help him. Thanks to them, Jack never loses a cow."
+  ],
+  phrases: {
+    "at work": "בעבודה",
+    "thanks to": "בזכות, הודות ל..."
+  },
+  words: {
+    "watch": "לצפות",
+    "movies": "סרטים",
+    "only": "רק",
+    "uncle": "דוד",
+    "real": "אמיתי",
+    "that": "זה / זו",
+    "job": "עבודה",
+    "lives": "חי / גר",
+    "ranch": "חווה",
+    "wears": "לובש",
+    "wear": "לובש / לובשים",
+    "clothes": "בגדים",
+    "boots": "מגפיים",
+    "jeans": "ג'ינס",
+    "helps": "עוזר",
+    "takes": "לוקח",
+    "rides": "רוכב",
+    "cows": "פרות",
+    "field": "שדה",
+    "fresh": "טרי",
+    "grass": "דשא",
+    "after": "אחרי",
+    "back": "בחזרה",
+    "never": "אף פעם לא",
+    "loses": "מאבד"
+  }
+ },
+ {
+  title: "The Most Expensive Dog in the World", emoji: "🐕", confetti: ['⭐','🎉','🐕','🌟','🦴'],
+  paragraphs: [
   "It is not cheap to have a dog. Their food costs money, and so does their equipment. A dog needs a place to sleep, some toys, at least two bowls for food and water. It also needs a leash and some dogs need winter clothing. Visits to the vet cost money, and also visits to the grooming salon. It costs about three thousand shekels to keep a dog for a year.",
   "Some people also spend money when they buy their dog. Usually, if you take a dog from a rescue shelter, it doesn’t cost a lot. But some people prefer to buy a dog. That can be expensive. One of the most expensive dogs in the world is the Tibetan Mastiff. One Tibetan Mastiff can cost between fifteen and seventeen thousand dollars.",
   "What is a Tibetan Mastiff? You can understand from its name that it comes from Tibet, a country in the Far East. The word “Mastiff” is used in European languages to describe big dogs. It is a big breed; it has long fur (because it comes from a cold place) and it helps people because it’s used as a herding dog. It is also very good with people and children, and can be a part of a family."
-];
-
-// ===== Liad's tricky words (Hebrew help) =====
-// Two-word phrases are checked first, so both words show the same meaning.
-const PHRASES = {
+],
+  phrases: {
   "at least": "לפחות",
   "winter clothing": "בגדי חורף",
   "grooming salon": "מספרה לכלבים",
@@ -180,8 +226,8 @@ const PHRASES = {
   "comes from": "מגיע מ...",
   "far east": "המזרח הרחוק",
   "cold place": "מקום קר"
-};
-const WORDS = {
+},
+  words: {
   "expensive": "יקר",
   "world": "עולם",
   "cheap": "זול",
@@ -214,7 +260,11 @@ const WORDS = {
   "because": "כי, בגלל ש...",
   "herding": "רועה (שומר על עדר)",
   "children": "ילדים"
-};
+}
+ }
+];
+let PHRASES = {}, WORDS = {};
+
 
 // ===== Build sentences with Hebrew help attached =====
 const norm = w => w.toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
@@ -239,9 +289,13 @@ function annotate(words){
   }
   return toks;
 }
-const S = [ {para:-1, toks:annotate(TITLE.split(' '))} ];
-PARAGRAPHS.forEach((p,pi)=>splitSentences(p).forEach(s=>S.push({para:pi, toks:annotate(s)})));
-const totalWords = S.reduce((a,s)=>a+s.toks.length,0);
+let S = [], totalWords = 0, story = STORIES[0];
+function buildStory(st){
+  story = st; PHRASES = st.phrases; WORDS = st.words;
+  S = [ {para:-1, toks:annotate(st.title.split(' '))} ];
+  st.paragraphs.forEach((p,pi)=>splitSentences(p).forEach(s=>S.push({para:pi, toks:annotate(s)})));
+  totalWords = S.reduce((a,s)=>a+s.toks.length,0);
+}
 
 // ===== helpers =====
 const $ = id => document.getElementById(id);
@@ -287,13 +341,25 @@ document.querySelectorAll('[data-he]').forEach(b=>b.addEventListener('click', ()
 }));
 
 // preview on start screen
-(function(){
-  const pv = $('preview');
+function buildPreview(){
+  const pv = $('preview'); pv.innerHTML = ''; pv.scrollTop = 0;
   const h = document.createElement('h2'); S[0].toks.forEach(t=>{ h.appendChild(wordEl(t)); h.appendChild(document.createTextNode(' ')); }); pv.appendChild(h);
   let p=null, cur=-2;
   S.slice(1).forEach(s=>{ if(s.para!==cur){ p=document.createElement('p'); pv.appendChild(p); cur=s.para; }
     s.toks.forEach(t=>{ p.appendChild(wordEl(t)); p.appendChild(document.createTextNode(' ')); }); });
-})();
+}
+function chooseStory(i){
+  buildStory(STORIES[i]); buildPreview();
+  [...$('stories').children].forEach((b,k)=>b.classList.toggle('on', k===i));
+  try{ store && store.setItem('liad-story', story.title); }catch(e){}
+}
+STORIES.forEach((st,i)=>{
+  const b = document.createElement('button'); b.className='story';
+  b.innerHTML = '<span class="em">'+st.emoji+'</span><span></span>'; b.lastChild.textContent = st.title;
+  b.onclick = ()=>chooseStory(i); $('stories').appendChild(b);
+});
+(function(){ let saved=null; try{ saved = store && store.getItem('liad-story'); }catch(e){}
+  const i = STORIES.findIndex(x=>x.title===saved); chooseStory(i>=0 ? i : 0); })();
 
 // options
 let mode='tap', speed=1300;
@@ -407,7 +473,7 @@ function gotStar(){ stars++; $('starCount').textContent=stars; if(si<S.length-1)
 function toggleAuto(){ paused=!paused; render(); }
 function stopAuto(){ if(timer){ clearTimeout(timer); timer=null; } }
 function confetti(){
-  const e=['⭐','🎉','🐕','🌟','🦴'];
+  const e=story.confetti;
   for(let i=0;i<30;i++){ const d=document.createElement('div'); d.className='confetti'; d.textContent=e[i%e.length];
     d.style.left=Math.random()*100+'vw'; d.style.animationDuration=(2+Math.random()*2)+'s'; d.style.animationDelay=Math.random()*.8+'s';
     document.body.appendChild(d); setTimeout(()=>d.remove(),5000); }
