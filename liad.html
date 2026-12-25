@@ -116,7 +116,7 @@
   <!-- START -->
   <section id="setup">
     <h1>📖 Hi Liad!</h1>
-    <p class="sub">Choose today's reading:</p>
+    <p class="sub" id="sub">Choose today's reading:</p>
     <div class="stories" id="stories"></div>
     <div class="card">
       <div class="preview" id="preview"></div>
@@ -167,49 +167,10 @@
 
 <script>
 // ===== The text =====
-// ===== The stories (newest first) =====
+// ===== The story =====
 // Each story has its own Hebrew help words. Two-word phrases are checked first,
 // so both words show the same meaning.
 const STORIES = [
- {
-  title: "A Real Cowboy", emoji: "🤠", confetti: ['⭐','🎉','🤠','🐄','🐴'],
-  paragraphs: [
-    "I like to watch movies about cowboys. But cowboys are not only in movies. My uncle Jack is a cowboy. He is a real cowboy. That is his job. He lives and works on a ranch. The ranch is in America.",
-    "Every morning Jack wears his cowboy clothes. He has a hat, boots, and jeans. That is what all cowboys wear. He goes to work with Charlie. Charlie is his dog. Charlie helps Jack with his work. Jack also takes Lady to work. Lady is his horse. She is black. Jack rides Lady at work.",
-    "Jack the cowboy works with cows. He takes them to the field. In the field the cows eat. They like to eat fresh grass. After they eat, Jack takes them back to the ranch. Charlie and Lady help him. Thanks to them, Jack never loses a cow."
-  ],
-  phrases: {
-    "at work": "בעבודה",
-    "thanks to": "בזכות, הודות ל..."
-  },
-  words: {
-    "watch": "לצפות",
-    "movies": "סרטים",
-    "only": "רק",
-    "uncle": "דוד",
-    "real": "אמיתי",
-    "that": "זה / זו",
-    "job": "עבודה",
-    "lives": "חי / גר",
-    "ranch": "חווה",
-    "wears": "לובש",
-    "wear": "לובש / לובשים",
-    "clothes": "בגדים",
-    "boots": "מגפיים",
-    "jeans": "ג'ינס",
-    "helps": "עוזר",
-    "takes": "לוקח",
-    "rides": "רוכב",
-    "cows": "פרות",
-    "field": "שדה",
-    "fresh": "טרי",
-    "grass": "דשא",
-    "after": "אחרי",
-    "back": "בחזרה",
-    "never": "אף פעם לא",
-    "loses": "מאבד"
-  }
- },
  {
   title: "The Most Expensive Dog in the World", emoji: "🐕", confetti: ['⭐','🎉','🐕','🌟','🦴'],
   paragraphs: [
@@ -358,6 +319,8 @@ STORIES.forEach((st,i)=>{
   b.innerHTML = '<span class="em">'+st.emoji+'</span><span></span>'; b.lastChild.textContent = st.title;
   b.onclick = ()=>chooseStory(i); $('stories').appendChild(b);
 });
+if(STORIES.length===1){ $('stories').classList.add('hidden');
+  $('sub').innerHTML = "Today's reading: <b></b> "+STORIES[0].emoji; $('sub').querySelector('b').textContent = STORIES[0].title; }
 (function(){ let saved=null; try{ saved = store && store.getItem('liad-story'); }catch(e){}
   const i = STORIES.findIndex(x=>x.title===saved); chooseStory(i>=0 ? i : 0); })();
 
